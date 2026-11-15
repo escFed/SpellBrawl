@@ -27,7 +27,7 @@ public class TsunamiWave : MonoBehaviour
             sprite.flipX = direction < 0f;
 
         Destroy(gameObject, windUpDuration + travelDuration);
-        AIDangerSource.Attach(gameObject, owner != null ? owner.gameObject : null, 2.2f);
+        AIDangerSource.Attach(gameObject, owner != null ? owner.gameObject : null, 4f);
     }
 
     private void FixedUpdate()

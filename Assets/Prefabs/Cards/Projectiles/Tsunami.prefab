@@ -29,7 +29,7 @@ Transform:
   m_GameObject: {fileID: 1454149254468200836}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 876.2359, y: 381.777, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1.5, y: 1.5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -106,8 +106,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eaa72f52bce04ac4f9ae22667be5b6c2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TsunamiWave
-  speed: 6
-  pushSpeed: 9
+  speed: 10.07
+  pushSpeed: 50
   windUpDuration: 0.25
   travelDuration: 2.5
 --- !u!61 &7701938941554856964
@@ -140,21 +140,21 @@ BoxCollider2D:
   m_CallbackLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0.25}
+  m_Offset: {x: -0.057085633, y: 0.09722598}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 3.90625, y: 3.90625}
+    oldSize: {x: 1.953125, y: 1.953125}
     newSize: {x: 3.90625, y: 3.90625}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 3.67, y: 1.3}
+  m_Size: {x: 1.2483702, y: 0.28538924}
   m_EdgeRadius: 0
 --- !u!95 &8550982434182970987
 Animator:
