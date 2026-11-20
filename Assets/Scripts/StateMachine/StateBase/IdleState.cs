@@ -1,26 +1,20 @@
 using UnityEngine;
 
-public class IdleState : PlayerState
+public class IdleState : CharacterState
 {
-    public IdleState(PlayerController character, StateMachine sm) : base(character, sm) { }
+    public IdleState(CharacterCoordinator character, CharacterStateMachine sm) : base(character, sm) { }
 
     public override void Enter()
     {
         base.Enter();
-        character.Anim.Play("Idle");
+        character.Animation.TryPlay("Idle");
     }
 
     public override void Update()
     {
         if (character.IsDead)
         {
-            stateMachine.ChangeState(StateCharacter.Die);
-            return;
-        }
-
-        if (character.GrabInput)
-        {
-            stateMachine.ChangeState(character.Grab.ResolveGrabState());
+            stateMachine.ChangeState(character.States.Die);
             return;
         }
 
@@ -32,23 +26,16 @@ public class IdleState : PlayerState
 
         if (character.JumpPressed && character.CanJump)
         {
-            stateMachine.ChangeState(StateCharacter.Jump);
+            stateMachine.ChangeState(character.States.Jump);
             return;
         }
 
         if (Mathf.Abs(character.MoveInput.x) > 0.01f)
         {
-            stateMachine.ChangeState(StateCharacter.Move);
+            stateMachine.ChangeState(character.States.Move);
             return;
         }
 
-        // Crouch: pure downward input on the ground (no horizontal component)
-        if (character.MoveInput.y < -character.stats.tiltThreshold &&
-            Mathf.Abs(character.MoveInput.x) < character.stats.tiltThreshold &&
-            character.IsGrounded)
-        {
-            stateMachine.ChangeState(StateCharacter.Crouch);
-        }
     }
 
     public override void FixedUpdate()

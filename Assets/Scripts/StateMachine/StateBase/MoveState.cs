@@ -1,26 +1,20 @@
 using UnityEngine;
 
-public class MoveState : PlayerState
+public class MoveState : CharacterState
 {
-    public MoveState(PlayerController character, StateMachine sm) : base(character, sm) { }
+    public MoveState(CharacterCoordinator character, CharacterStateMachine sm) : base(character, sm) { }
 
     public override void Enter()
     {
         base.Enter();
-        character.Anim.Play("Move");
+        character.Animation.TryPlay("Move");
     }
 
     public override void Update()
     {
         if (character.IsDead)
         {
-            stateMachine.ChangeState(StateCharacter.Die);
-            return;
-        }
-
-        if (character.GrabInput)
-        {
-            stateMachine.ChangeState(character.Grab.ResolveGrabState());
+            stateMachine.ChangeState(character.States.Die);
             return;
         }
 
@@ -32,18 +26,12 @@ public class MoveState : PlayerState
 
         if (character.JumpPressed && character.CanJump)
         {
-            stateMachine.ChangeState(StateCharacter.Jump);
+            stateMachine.ChangeState(character.States.Jump);
             return;
         }
 
         if (Mathf.Abs(character.MoveInput.x) < 0.01f)
-        {
-            // Crouch: stopped horizontally and pressing down
-            if (character.MoveInput.y < -character.stats.tiltThreshold && character.IsGrounded)
-                stateMachine.ChangeState(StateCharacter.Crouch);
-            else
-                stateMachine.ChangeState(StateCharacter.Idle);
-        }
+            stateMachine.ChangeState(character.States.Idle);
     }
 
     public override void FixedUpdate()

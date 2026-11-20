@@ -9,13 +9,13 @@ public class AttackHitbox : MonoBehaviour
     private float currentGrowth;
     private HitReaction currentHitReaction;
     private Collider2D hitCollider;
-    private PlayerController owner;
+    private CharacterCoordinator owner;
     private bool hasHit;
 
     private void Awake()
     {
         hitCollider = GetComponent<Collider2D>();
-        owner = GetComponentInParent<PlayerController>();
+        owner = GetComponentInParent<CharacterCoordinator>();
     }
 
     public void Setup(NormalAttackStats stats)
@@ -57,22 +57,81 @@ public class AttackHitbox : MonoBehaviour
         if (target is CharacterHealth health && health.IsRespawnProtected)
             return;
 
-        float attackerDirection = Mathf.Sign(transform.root.localScale.x);
+        float attackerDirection = owner != null && owner.Combat != null
+            ? owner.Combat.FacingSign
+            : Mathf.Sign(transform.root.localScale.x);
         if (attackerDirection == 0f)
             attackerDirection = 1f;
 
         Vector2 directedKnockback = new Vector2(currentKnockback.x * attackerDirection, currentKnockback.y);
         int attackerPlayerIndex = owner != null ? owner.PlayerIndex : -1;
+        AerialAttackStats aerialStats = currentStats as AerialAttackStats;
+        bool targetGroundedBeforeHit = false;
+        float suspensionStrength = owner != null && aerialStats != null
+            ? owner.Combat.GetAerialSuspensionStrength(target, aerialStats, out targetGroundedBeforeHit)
+            : 0f;
+        AerialSuspension defenderSuspension = aerialStats != null
+            ? aerialStats.CreateDefenderSuspension(suspensionStrength)
+            : default;
 
         Vector2 hitPoint = other.ClosestPoint(hitCollider.bounds.center);
-        bool applied = target.ReceiveHit(new CombatHit(currentDamage, directedKnockback,
-            currentHitStun, currentHitReaction, hitPoint, attackerPlayerIndex, currentStats.launch, currentGrowth));
+        CombatHit hit = new CombatHit(currentDamage, directedKnockback, currentHitStun, currentHitReaction, hitPoint, attackerPlayerIndex, currentStats.launch, currentGrowth, defenderSuspension, owner);
+
+        CharacterCoordinator defender = other.GetComponentInParent<CharacterCoordinator>();
+        AttackContact contact = new AttackContact(this ,owner ,defender ,target ,hit ,currentStats ,aerialStats ,targetGroundedBeforeHit, suspensionStrength, Time.fixedTimeAsDouble, IsEligibleForGroundClash(defender));
+
+        CombatExchangeResolver.Register(contact);
+        hasHit = true;
+    }
+
+    public void ResolveContact(AttackContact contact)
+    {
+        if (contact == null || contact.Target == null)
+            return;
+
+        if (contact.Target is Object targetObject && targetObject == null)
+            return;
+
+        bool applied = contact.Target.ReceiveHit(contact.Hit);
         if (applied)
         {
-            transform.root.GetComponent<EnergyManager>()?.AddEnergy(currentStats.energyGain);
-            CombatFeedback.PlayHitSound(currentStats.hitSound);
+            contact.Attacker?.Combat.RegisterForwardTiltHit(contact.Source, contact.Stats);
+
+            if (contact.Attacker != null && contact.Stats is GroundAttackStats groundStats && groundStats.startsAerialCombo)
+                contact.Attacker.Combat.BeginAerialCombo(contact.Target);
+
+            if (contact.Attacker != null && contact.AerialStats != null)
+            {
+                if (!contact.Attacker.IsGrounded)
+                    contact.Attacker.Movement.BeginAerialSuspension(
+                        contact.AerialStats.CreateAttackerSuspension(contact.SuspensionStrength));
+                contact.Attacker.Combat.RegisterAerialHit(contact.Target, contact.TargetGroundedBeforeHit);
+            }
+
+            CombatFeedback.PlayHitSound(contact.Stats.hitSound);
         }
-        hasHit = true;
+    }
+
+    private bool IsEligibleForGroundClash(CharacterCoordinator defender)
+    {
+        if (currentStats is not GroundAttackStats || owner == null || defender == null || owner == defender)
+            return false;
+
+        CharacterHealth ownerHealth = owner.Health;
+        CharacterHealth defenderHealth = defender.Health;
+        if (ownerHealth == null || defenderHealth == null ||
+            ownerHealth.Phase != RespawnPhase.Active || defenderHealth.Phase != RespawnPhase.Active ||
+            ownerHealth.IsIntangible || defenderHealth.IsIntangible)
+            return false;
+
+        if (!owner.Movement.HasStableGroundContact || !defender.Movement.HasStableGroundContact)
+            return false;
+
+        if (owner.IsParrying || defender.IsParrying)
+            return false;
+
+        return (owner.Shield == null || !owner.Shield.IsActive) &&
+            (defender.Shield == null || !defender.Shield.IsActive);
     }
 
     private void OnDrawGizmos()

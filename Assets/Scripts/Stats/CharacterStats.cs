@@ -20,6 +20,12 @@ public class CharacterStats : ScriptableObject
     [Tooltip("Downward speed while fast falling. Use a negative value; closer to zero is slower, capped by maxFallSpeed.")]
     public float fastFallSpeed = -20f;
 
+    [Header("Wall Jump Stats")]
+    [Min(0f)] public float wallJumpHorizontalSpeed = 8f;
+    [Min(0f)] public float wallJumpVerticalSpeed = 11f;
+    [Min(0f)] public float wallJumpControlLockTime = 0.12f;
+    [Min(0f)] public float wallCoyoteTime = 0.08f;
+
     [Header("Combat Stats")]
     public float tiltThreshold = 0.3f;
     public float defenseMultiplier = 1f;
@@ -29,20 +35,17 @@ public class CharacterStats : ScriptableObject
     [Range(0f, 25f)] public float directionalInfluenceDegrees = 12f;
     [Min(0.01f)] public float knockbackAirDeceleration = 10f;
     [Min(0.01f)] public float knockbackGroundDeceleration = 40f;
-    public float dodgeSpeed = 14f;
-
     [Header("Dash Stats")]
-    public float dashSpeed = 15f;
+    public float dashSpeed = 14f;
     public float dashDuration = 0.18f;
-    public float dashRecovery = 0.12f;
-    public float dashCooldown = 3f;
+    public float dashRecovery = 0.14f;
+    public float dashCooldown = 1f;
     public float dashAttackSpeed = 12f;
+    [Tooltip("Extra forward movement after a dash attack actually hits. Zero disables the follow-through.")]
+    [Min(0f)] public float dashAttackHitFollowThroughDuration = 0.12f;
+    [Min(0f)] public float dashAttackHitFollowThroughSpeed = 7f;
     public float dashGrabSpeed = 9f;
     public float dashGrabSlideDuration = 0.16f;
-
-    [Header("Energy Stats")]
-    public int maxEnergy = 100;
-    public int startingEnergy = 50;
 
     [Header("Ground Normal Attacks")]
     public GroundAttackStats jabAttack;
@@ -56,6 +59,7 @@ public class CharacterStats : ScriptableObject
     public AerialAttackStats forwardAirAttack;
     public AerialAttackStats upAirAttack;
     public AerialAttackStats downAirAttack;
+    public AerialAttackStats diagonalDownAirAttack;
 
     [Header("Heavy Attacks")]
     public HeavyAttackStats forwardHeavyAttack;

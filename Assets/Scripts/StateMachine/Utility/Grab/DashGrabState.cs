@@ -4,13 +4,13 @@ public class DashGrabState : GrabState
 {
     private float slideTimer;
 
-    public DashGrabState(PlayerController character, StateMachine sm, GrabStats grabStats): base(character, sm, grabStats) { }
+    public DashGrabState(CharacterCoordinator character, CharacterStateMachine sm, GrabStats grabStats): base(character, sm, grabStats) { }
 
     public override void Enter()
     {
         slideTimer = 0f;
         base.Enter();
-        character.Anim.Play("Grab");
+        character.Animation.TryPlay("Grab");
     }
 
     public override void Update()
@@ -22,7 +22,7 @@ public class DashGrabState : GrabState
     public override void FixedUpdate()
     {
         if (slideTimer < character.stats.dashGrabSlideDuration)
-            character.Movement.ApplyRoll(character.Dash.Direction, character.stats.dashGrabSpeed);
+            character.Movement.ApplyHorizontalDash(character.Dash.Direction, character.stats.dashGrabSpeed);
         else
             character.Movement.StopHorizontalMovement();
     }

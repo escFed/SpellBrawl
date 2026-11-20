@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public sealed class HeavyChargeState : PlayerState
+public sealed class HeavyChargeState : CharacterState
 {
     private static readonly int HeavyAttackTypeParameter = Animator.StringToHash("HeavyAttackType");
     private static readonly int HeavyChargeRatioParameter = Animator.StringToHash("HeavyChargeRatio");
@@ -13,13 +13,15 @@ public sealed class HeavyChargeState : PlayerState
     private HeavyAttackType attackType;
     private HeavyAttackStats stats;
     private bool isExecuting;
+    private bool isJabFinisher;
 
-    public HeavyChargeState(PlayerController character, StateMachine stateMachine) : base(character, stateMachine) { }
+    public HeavyChargeState(CharacterCoordinator character, CharacterStateMachine stateMachine) : base(character, stateMachine) { }
 
-    public void Prepare(HeavyAttackType selectedAttackType, HeavyAttackStats selectedStats)
+    public void Prepare(HeavyAttackType selectedAttackType, HeavyAttackStats selectedStats, bool fromJabCombo = false)
     {
         attackType = selectedAttackType;
         stats = selectedStats;
+        isJabFinisher = fromJabCombo;
     }
 
     public override void Enter()
@@ -28,42 +30,45 @@ public sealed class HeavyChargeState : PlayerState
         isExecuting = false;
         charge.Begin(stats.maxChargeTime);
         character.Movement.StopHorizontalMovement();
-        character.TryPlayAnimation(stats.chargeAnimationState, "Idle");
-        character.TrySetAnimatorInt(HeavyAttackTypeParameter, (int)attackType);
-        character.TrySetAnimatorFloat(HeavyChargeRatioParameter, 0f);
-        character.TrySetAnimatorBool(HeavyChargeMaxParameter, false);
-        character.TrySetAnimatorInt(HeavyAttackPhaseParameter, 1);
+        character.Animation.TryPlay(stats.chargeAnimationState, "Idle");
+        character.Animation.TrySetInt(HeavyAttackTypeParameter, (int)attackType, optional: true);
+        character.Animation.TrySetFloat(HeavyChargeRatioParameter, 0f, optional: true);
+        character.Animation.TrySetBool(HeavyChargeMaxParameter, false, optional: true);
+        character.Animation.TrySetInt(HeavyAttackPhaseParameter, 1, optional: true);
     }
 
     public override void Update()
     {
         if (!character.IsGrounded)
         {
-            stateMachine.Jump.PrepareReentry();
-            stateMachine.ChangeState(StateCharacter.Jump);
+            character.States.Jump.PrepareReentry();
+            stateMachine.ChangeState(character.States.Jump);
             return;
         }
 
         if (character.JumpPressed && character.CanJump)
         {
-            stateMachine.ChangeState(StateCharacter.Jump);
-            return;
-        }
-
-        charge.Tick(Time.deltaTime);
-        character.TrySetAnimatorFloat(HeavyChargeRatioParameter, charge.ChargeRatio);
-
-        if (charge.IsFullyCharged)
-        {
-            character.TrySetAnimatorBool(HeavyChargeMaxParameter, true);
-            character.TrySetAnimatorTrigger(HeavyChargeReachedMaxTrigger);
-            ExecuteAttack(1f);
+            stateMachine.ChangeState(character.States.Jump);
             return;
         }
 
         IInputProvider input = character.ActiveInput;
         if (input != null && (input.WasHeavyAttackReleased || !input.IsHeavyAttackHeld))
+        {
             ExecuteAttack(charge.ChargeRatio);
+            return;
+        }
+
+        charge.Tick(Time.deltaTime);
+        character.Animation.TrySetFloat(HeavyChargeRatioParameter, charge.ChargeRatio, optional: true);
+
+        if (charge.IsFullyCharged)
+        {
+            character.Animation.TrySetBool(HeavyChargeMaxParameter, true, optional: true);
+            character.Animation.TrySetTrigger(HeavyChargeReachedMaxTrigger, optional: true);
+            ExecuteAttack(1f);
+            return;
+        }
     }
 
     public override void FixedUpdate()
@@ -78,17 +83,17 @@ public sealed class HeavyChargeState : PlayerState
 
         if (!isExecuting)
         {
-            character.TrySetAnimatorBool(HeavyChargeMaxParameter, false);
-            character.TrySetAnimatorInt(HeavyAttackPhaseParameter, 5);
-            character.TrySetAnimatorTrigger(HeavyChargeCancelledTrigger);
+            character.Animation.TrySetBool(HeavyChargeMaxParameter, false, optional: true);
+            character.Animation.TrySetInt(HeavyAttackPhaseParameter, 5, optional: true);
+            character.Animation.TrySetTrigger(HeavyChargeCancelledTrigger, optional: true);
         }
     }
 
     private void ExecuteAttack(float chargeRatio)
     {
-        stateMachine.HeavyAttack.Prepare(attackType, stats, chargeRatio);
+        character.States.HeavyAttack.Prepare(attackType, stats, chargeRatio, isJabFinisher);
         isExecuting = true;
         character.ActiveInput?.ConsumeHeavyAttackRelease();
-        stateMachine.ChangeState(StateCharacter.HeavyAttack);
+        stateMachine.ChangeState(character.States.HeavyAttack);
     }
 }

@@ -10,9 +10,7 @@ public class ThunderStrikeCard : MonoBehaviour, ICardable
 
     [Header("Settings")]
     [SerializeField] private GameObject tsPrefab;
-    [SerializeField] private int energyCost = 20;
 
-    public int EnergyCost => energyCost;
     public string CardName => cardName;
     public string CardDescription => cardDescription;
     public CardType Type => CardType.Offensive;
@@ -37,15 +35,15 @@ public class ThunderStrikeCard : MonoBehaviour, ICardable
         }
     }
 
-    public bool CanBeUsed(PlayerController user) => true;
+    public bool CanBeUsed(CharacterCoordinator user) => true;
 
-    public void ExecuteCard(PlayerController character)
+    public void ExecuteCard(CharacterCoordinator character)
     {
-        PlayerController target = null;
+        CharacterCoordinator target = null;
 
-        PlayerController[] allPlayers = FindObjectsByType<PlayerController>(FindObjectsSortMode.None);
+        CharacterCoordinator[] allPlayers = FindObjectsByType<CharacterCoordinator>(FindObjectsSortMode.None);
 
-        foreach (PlayerController p in allPlayers)
+        foreach (CharacterCoordinator p in allPlayers)
         {
             if (p.gameObject != character.gameObject)
             {
@@ -57,6 +55,7 @@ public class ThunderStrikeCard : MonoBehaviour, ICardable
         if (target != null)
         {
             GameObject th = Instantiate(tsPrefab, target.transform.position, Quaternion.identity);
+            GetComponent<MatchCardUse>()?.CopyTo(th);
 
             if (th.TryGetComponent(out ThunderProjectile tProj))
             {

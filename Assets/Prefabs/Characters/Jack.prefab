@@ -348,7 +348,9 @@ MonoBehaviour:
   arrowImage: {fileID: 2825541418608385833}
   p1Name: P1
   p1Color: {r: 1, g: 1, b: 1, a: 1}
-  iaName: IA
+  p2Name: P2
+  p2Color: {r: 0.2, g: 0.4, b: 1, a: 1}
+  iaName: CPU
   iaColor: {r: 1, g: 0, b: 0.047002792, a: 1}
 --- !u!1 &2464666211507732312
 GameObject:
@@ -614,6 +616,11 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 64
   groundCheckRadius: 0.2
+  wallJumpLayer:
+    serializedVersion: 2
+    m_Bits: 512
+  wallCheckDistance: 0.08
+  minimumWallNormalX: 0.7
   moveSpeedMultiplier: 1
 --- !u!114 &673171157153144058
 MonoBehaviour:
@@ -624,10 +631,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 2464666211507732312}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 44ac979ff93691841b17c3a9e89be3ce, type: 3}
+  m_Script: {fileID: 11500000, guid: 2fccc9ca27c668345874c7de52281cc8, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerController
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterCoordinator
   stats: {fileID: 11400000, guid: c523f9d6f062a1244adea83c96e74de4, type: 2}
+  defaultPlayerMode: 0
   controlsEnabled: 1
   cardsEnabled: 1
 --- !u!114 &1186901822830925340

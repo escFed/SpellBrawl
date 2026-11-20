@@ -2,10 +2,9 @@
 using TMPro;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
-using Unity.VisualScripting;
 
 [RequireComponent(typeof(Graphic))]
-public class UICard : Selectable, ISubmitHandler, ICancelHandler
+public class UICard : Selectable, ISubmitHandler
 {
 
  
@@ -19,6 +18,8 @@ public class UICard : Selectable, ISubmitHandler, ICancelHandler
     [SerializeField] private Image cardVisualPrefabInstance;
     [SerializeField] private Image cardPrevImage;
 
+    private CanvasGroup selectedFade;
+
    
     protected override void Awake()
     {
@@ -31,13 +32,6 @@ public class UICard : Selectable, ISubmitHandler, ICancelHandler
     protected override void Start()
     {
         base.Start();
-        if (cardVisualPrefabInstance != null)
-        {
-
-
-            cardVisualPrefabInstance.gameObject.SetActive(false);
-
-        }
         UpdateVisuals();
     }
 
@@ -47,46 +41,6 @@ public class UICard : Selectable, ISubmitHandler, ICancelHandler
             UpdateVisuals();
     }
 
-    public void OnCancel(BaseEventData eventData)
-    {
-        if (deckBuilder != null && deckBuilder.TryRemoveCard(cardPrefab))
-            UpdateVisuals();
-    }
-
-
-
-    public override void OnSelect(BaseEventData eventData)
-    {
-        base.OnSelect(eventData);
-        ICardable cardData = cardPrefab.GetComponent<ICardable>();
-        if (cardData != null)
-        {
-            // Actualizar panel de abajo
-            if (cardVisualPrefabInstance != null)
-            {
-                cardVisualPrefabInstance.sprite = cardData.CardVisual;
-                cardVisualPrefabInstance.gameObject.SetActive(true);
-               
-            }
-
-            // Actualizar preview a la izquierda
-            if (cardPrevImage != null)
-            {
-                cardPrevImage.sprite = cardData.CardVisual;
-                cardPrevImage.gameObject.SetActive(true);
-            }
-        }
-        ShowDescription();
-    }
-
-
-    public override void OnDeselect(BaseEventData eventData)
-    {
-        base.OnDeselect(eventData);
-
-        if (deckBuilder != null)
-            deckBuilder.HideCardDescription();
-    }
 
     public void UpdateVisuals()
     {
@@ -99,18 +53,19 @@ public class UICard : Selectable, ISubmitHandler, ICancelHandler
 
             if (cardCopiesText != null)
                 cardCopiesText.text = count > 0 ? "SELECTED" : string.Empty;
-        }
-    }
 
-    private void ShowDescription()
-    {
-        if (deckBuilder == null || cardPrefab == null)
-            return;
+            // Keep selected roster cards usable for X/info while making the choice visible.
+            if (IsInteractable())
+            {
+                if (selectedFade == null)
+                {
+                    selectedFade = GetComponent<CanvasGroup>();
+                    if (selectedFade == null)
+                        selectedFade = gameObject.AddComponent<CanvasGroup>();
+                }
 
-        ICardable cardData = cardPrefab.GetComponent<ICardable>();
-        if (cardData != null)
-        {
-            deckBuilder.ShowCardDescription(cardData.CardName, cardData.CardDescription, cardData.EnergyCost, cardData.DamageableOrNot, cardData.Type);
+                selectedFade.alpha = count > 0 ? 0.5f : 1f;
+            }
         }
     }
 
@@ -119,25 +74,5 @@ public class UICard : Selectable, ISubmitHandler, ICancelHandler
         cardPrefab = prefab;
         deckBuilder = builder;
         UpdateVisuals();
-        deckBuilder.ShowCardDescription(cardData.CardName, cardData.CardDescription, cardData.EnergyCost, cardData.DamageableOrNot, cardData.Type);
     }
-    public void ShowSpecificUICard()
-    {
-        if (deckBuilder != null && cardVisualPrefabInstance != null)
-        {
-            cardVisualPrefabInstance.gameObject.SetActive(true);
-
-            ICardable cardData = cardPrefab.GetComponent<ICardable>();
-            if (cardData != null)
-            {
-                Sprite imgSprite = cardData.CardVisual;
-                if (imgSprite != null)
-                {
-                    cardVisualPrefabInstance.sprite = imgSprite;
-                }
-
-            }
-        }
-    }
-
 }

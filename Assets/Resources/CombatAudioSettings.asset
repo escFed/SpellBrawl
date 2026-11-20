@@ -14,3 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   hitClip: {fileID: 8300000, guid: c654b4d04c816f844934efba8656e0b9, type: 3}
   hitVolume: 1
+  blockClip: {fileID: 8300000, guid: 11a0c4c885b1a7a4b92225e34bbd7779, type: 3}
+  stockLossClip: {fileID: 8300000, guid: 124fc0181960feb4ebcac67e0b76d5eb, type: 3}

@@ -19,10 +19,15 @@ public class TrainingManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI playerStateText;
     [SerializeField] private TextMeshProUGUI helpText;
 
-    private PlayerController player;
+    private CharacterCoordinator player;
     private Dummy dummy;
     private Vector3 playerSpawnPosition;
     private CharacterDatabase database;
+    private InputAction cycleDamageAction;
+    private InputAction cycleDefenderAction;
+    private InputAction cycleInfluenceAction;
+    private InputAction repeatAction;
+    private InputAction exitAction;
     [SerializeField, Range(0, 9999)] private int startingDamage;
     public int StartingDamage => startingDamage;
     public Dummy TrainingDummy => dummy;
@@ -30,6 +35,16 @@ public class TrainingManager : MonoBehaviour
     public bool CanEditSession => Application.isPlaying && player != null && dummy != null && !PauseMenu.isPaused;
     private static readonly int[] DamagePresets = { 0, 50, 100, 150, 200 };
     private static readonly Vector2[] InfluencePresets = { Vector2.zero, Vector2.up, Vector2.down, Vector2.left, Vector2.right };
+
+    private void OnEnable()
+    {
+        InputActionMap trainingActions = InputSystem.actions?.FindActionMap("Training");
+        cycleDamageAction = trainingActions?.FindAction("CycleDamage");
+        cycleDefenderAction = trainingActions?.FindAction("CycleDefender");
+        cycleInfluenceAction = trainingActions?.FindAction("CycleInfluence");
+        repeatAction = trainingActions?.FindAction("Repeat");
+        exitAction = trainingActions?.FindAction("Exit");
+    }
 
     private void Start()
     {
@@ -51,6 +66,9 @@ public class TrainingManager : MonoBehaviour
         SpawnPlayer(database, playerSpawnPosition);
         SetupDummy(dummyPosition);
 
+        MatchCameraDirector cameraDirector = FindAnyObjectByType<MatchCameraDirector>();
+        cameraDirector?.RefreshTargets();
+
         if (helpText != null)
             helpText.text = "R: Repeat | F1: Damage | F2: Defender | F3: DI | ESC: Menu";
 
@@ -61,17 +79,11 @@ public class TrainingManager : MonoBehaviour
     {
         if (PauseMenu.isPaused)
             return;
-        if (Keyboard.current != null)
-        {
-            if (Keyboard.current.f1Key.wasPressedThisFrame) CycleStartingDamage();
-            if (Keyboard.current.f2Key.wasPressedThisFrame) CycleDefender();
-            if (Keyboard.current.f3Key.wasPressedThisFrame) CycleInfluence();
-            if (Keyboard.current.rKey.wasPressedThisFrame)
-                ResetTraining();
-
-            if (Keyboard.current.escapeKey.wasPressedThisFrame)
-                ReturnToMainMenu();
-        }
+        if (cycleDamageAction != null && cycleDamageAction.WasPressedThisFrame()) CycleStartingDamage();
+        if (cycleDefenderAction != null && cycleDefenderAction.WasPressedThisFrame()) CycleDefender();
+        if (cycleInfluenceAction != null && cycleInfluenceAction.WasPressedThisFrame()) CycleInfluence();
+        if (repeatAction != null && repeatAction.WasPressedThisFrame()) ResetTraining();
+        if (exitAction != null && exitAction.WasPressedThisFrame()) ReturnToMainMenu();
 
         UpdateDebugUI();
     }
@@ -163,12 +175,13 @@ public class TrainingManager : MonoBehaviour
         }
 
         player.transform.position = playerSpawnPosition;
-        player.transform.localScale = new Vector3(Mathf.Abs(player.transform.localScale.x), player.transform.localScale.y, player.transform.localScale.z);
+        player.Combat.UnlockFacing();
+        player.Combat.FaceDirection(1f);
 
         player.ActiveInput?.ClearAllInputs();
         player.Health?.ResetHealth();
-        player.ChangeState(StateCharacter.Idle);
-        player.controlsEnabled = true;
+        player.ChangeState(player.States.Idle);
+        player.SetControlsEnabled(true);
     }
 
     public void ReturnToMainMenu()
@@ -205,26 +218,17 @@ public class TrainingManager : MonoBehaviour
 
         GameObject instance = Instantiate(stats.characterPrefab, position, Quaternion.identity);
         instance.name = stats.characterName + " (Training Player)";
-        player = instance.GetComponent<PlayerController>();
+        player = instance.GetComponent<CharacterCoordinator>();
 
         if (player == null)
         {
-            Debug.LogError("The selected character prefab needs a PlayerController.");
+            Debug.LogError("The selected character prefab needs a CharacterCoordinator.");
             return;
         }
 
-        player.PlayerIndex = 0;
+        player.ConfigureControl(PlayerSlot.PlayerOne, PlayerMode.Player);
         player.cardsEnabled = false;
-        player.controlsEnabled = true;
-
-        CharacterAI ai = instance.GetComponent<CharacterAI>();
-        if (ai != null) ai.enabled = false;
-
-        CharacterBrain brain = instance.GetComponent<CharacterBrain>();
-        if (brain != null) brain.enabled = true;
-
-        PlayerInput playerInput = instance.GetComponent<PlayerInput>();
-        if (playerInput != null) playerInput.enabled = true;
+        player.SetControlsEnabled(true);
     }
 
     private void SetupDummy(Vector3 position)

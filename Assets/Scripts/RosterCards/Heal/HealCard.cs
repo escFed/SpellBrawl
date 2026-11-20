@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.UI;
-using System.Collections;
 
 public class HealCard : MonoBehaviour, ICardable
 {
@@ -11,12 +10,10 @@ public class HealCard : MonoBehaviour, ICardable
 
     [Header("Heal Settings")]
     [SerializeField] private int healAmount = 25;
-    [SerializeField] private int energyCost = 20;
     [SerializeField] private Sprite cardIcon;
     [SerializeField] private Image cardVisual;
 
     public string DamageableOrNot => damageOrNot;
-    public int EnergyCost => energyCost;
     public string CardName => cardName;
     public string CardDescription => cardDescription;
     public CardType Type => CardType.Boost;
@@ -31,24 +28,19 @@ public class HealCard : MonoBehaviour, ICardable
         }
     }
 
-    public bool CanBeUsed(PlayerController user) => true;
+    public bool CanBeUsed(CharacterCoordinator user) => true;
 
-    public void ExecuteCard(PlayerController character)
+    public void ExecuteCard(CharacterCoordinator character)
     {
-        StartCoroutine(HealRoutine(character));
-    }
-
-    private IEnumerator HealRoutine(PlayerController character)
-    {
-        CharacterHealth health = character.GetComponent<CharacterHealth>();
-
-        if (health != null)
+        if (character != null && character.Health != null && !character.Health.IsDead)
         {
-            health.HealDamage(healAmount);
+            character.Health.HealDamage(healAmount);
+
+            HealEffect effect = character.GetComponent<HealEffect>();
+            if (effect == null)
+                effect = character.gameObject.AddComponent<HealEffect>();
+            effect.Play(character.Sprite);
         }
-
-        yield return new WaitForSeconds(0.2f);
-
         Destroy(gameObject);
     }
 }

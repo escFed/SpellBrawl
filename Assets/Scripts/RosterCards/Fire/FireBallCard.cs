@@ -10,14 +10,12 @@ public class FireBallCard : MonoBehaviour, ICardable
 
     [Header("Settings")]
     [SerializeField] private GameObject fbPrefab;
-    [SerializeField] private int energyCost = 20;
 
     [Header("Visual")]
     [SerializeField] private Sprite cardSprite;
     [SerializeField] private Image cardUI;
 
     public string DamageableOrNot => damageOrNot;
-    public int EnergyCost => energyCost;
     public CardType Type => CardType.Offensive;
     public string CardName => cardName;
     public string CardDescription => cardDescription;
@@ -35,15 +33,16 @@ public class FireBallCard : MonoBehaviour, ICardable
         }
     }
 
-    public bool CanBeUsed(PlayerController user) => true;
+    public bool CanBeUsed(CharacterCoordinator user) => true;
 
-    public void ExecuteCard(PlayerController character)
+    public void ExecuteCard(CharacterCoordinator character)
     {
         Transform spawnPoint = character.Grab != null && character.Grab.throwPoint != null ? character.Grab.throwPoint : character.transform;
 
         GameObject fireball = Instantiate(fbPrefab, spawnPoint.position, Quaternion.identity);
+        GetComponent<MatchCardUse>()?.CopyTo(fireball);
 
-        Vector2 direction = character.transform.localScale.x > 0 ? Vector2.right : Vector2.left;
+        Vector2 direction = character.Combat.FacingSign > 0f ? Vector2.right : Vector2.left;
         if (fireball.TryGetComponent(out FireProjectile script))
         {
             script.Init(direction, character.gameObject);

@@ -1,22 +1,31 @@
 using UnityEngine;
 
-public class DashState : PlayerState
+public class DashState : CharacterState
 {
-    private float timer;
+    private enum Phase { Startup, Active, Recovery }
 
-    public DashState(PlayerController character, StateMachine sm) : base(character, sm) { }
+    private const float StartupDuration = 0.04f;
+
+    private Phase phase;
+    private float timer;
+    private Color originalSpriteColor;
+
+    public DashState(CharacterCoordinator character, CharacterStateMachine sm) : base(character, sm) { }
 
     public override void Enter()
     {
-        timer = 0f;
-        character.Anim.Play("Move");
+        if (character.Sprite != null)
+            originalSpriteColor = character.Sprite.color;
+
+        character.Combat.LockFacing();
+        BeginDash();
     }
 
     public override void Update()
     {
         if (character.IsDead)
         {
-            stateMachine.ChangeState(StateCharacter.Die);
+            stateMachine.ChangeState(character.States.Die);
             return;
         }
 
@@ -25,45 +34,90 @@ public class DashState : PlayerState
         if (character.AttackInput)
         {
             character.ActiveInput?.ConsumeAttack();
-            stateMachine.ChangeState(StateCharacter.DashAttack);
+            stateMachine.ChangeState(character.States.DashAttack);
             return;
         }
 
-        if (character.GrabInput)
+        switch (phase)
         {
-            character.ActiveInput?.ConsumeGrab();
-            stateMachine.ChangeState(StateCharacter.DashGrab);
-            return;
-        }
+            case Phase.Startup:
+                if (timer >= StartupDuration)
+                {
+                    phase = Phase.Active;
+                    timer = 0f;
+                    character.Dash.BeginCharacterCollisionPassThrough();
+                    SetIntangible(true);
+                }
+                break;
 
-        if (timer >= character.stats.dashDuration + character.stats.dashRecovery)
-            ReturnToLocomotion();
+            case Phase.Active:
+                if (timer >= character.stats.dashDuration)
+                {
+                    phase = Phase.Recovery;
+                    timer = 0f;
+                    character.Dash.EndCharacterCollisionPassThrough();
+                    SetIntangible(false);
+                }
+                break;
+
+            case Phase.Recovery:
+                if (timer >= character.stats.dashRecovery)
+                    ReturnToLocomotion();
+                break;
+        }
     }
 
     public override void FixedUpdate()
     {
-        if (timer < character.stats.dashDuration)
-            character.Movement.ApplyRoll(character.Dash.Direction, character.stats.dashSpeed);
+        if (phase == Phase.Active)
+        {
+            character.Dash.TrackSafeCollisionPosition();
+            character.Movement.ApplyHorizontalDash(character.Dash.Direction, character.stats.dashSpeed);
+        }
         else
             character.Movement.StopHorizontalMovement();
     }
 
     public override void Exit()
     {
+        character.Dash.EndCharacterCollisionPassThrough();
+        SetIntangible(false);
+        character.Combat.UnlockFacing();
+        character.Dash.CompleteDash();
         character.Movement.StopHorizontalMovement();
+    }
+
+    private void BeginDash()
+    {
+        phase = Phase.Startup;
+        timer = 0f;
+        SetIntangible(false);
+        character.Animation.TryPlay("Dash", "Move");
     }
 
     private void ReturnToLocomotion()
     {
         if (!character.IsGrounded)
         {
-            stateMachine.Jump.PrepareReentry();
-            stateMachine.ChangeState(StateCharacter.Jump);
+            character.States.Jump.PrepareReentry();
+            stateMachine.ChangeState(character.States.Jump);
             return;
         }
 
         stateMachine.ChangeState(Mathf.Abs(character.MoveInput.x) > 0.01f
-            ? StateCharacter.Move
-            : StateCharacter.Idle);
+            ? character.States.Move
+            : character.States.Idle);
+    }
+
+    private void SetIntangible(bool intangible)
+    {
+        character.Health.SetIntangible(intangible);
+
+        if (character.Sprite == null)
+            return;
+
+        character.Sprite.color = intangible
+            ? new Color(originalSpriteColor.r, originalSpriteColor.g, originalSpriteColor.b, originalSpriteColor.a * 0.35f)
+            : originalSpriteColor;
     }
 }

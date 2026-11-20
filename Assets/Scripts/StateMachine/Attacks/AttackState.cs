@@ -1,12 +1,12 @@
 using UnityEngine;
 
-public abstract class AttackState : PlayerState
+public abstract class AttackState : CharacterState
 {
     protected AttackStats stats;
     private float timer;
     private bool hitboxOpen;
     private bool hitboxClose;
-    public AttackState(PlayerController character, StateMachine sm, AttackStats attackStats) : base(character, sm)
+    public AttackState(CharacterCoordinator character, CharacterStateMachine sm, AttackStats attackStats) : base(character, sm)
     {
         stats = attackStats;
     }
@@ -19,10 +19,7 @@ public abstract class AttackState : PlayerState
         if (StopsHorizontalMovement)
             character.Movement.StopHorizontalMovement();
 
-        timer = 0;
-        hitboxOpen = false;
-        hitboxClose = false;
-        ReadyHitbox();
+        RestartAttack();
     }
 
     public override void Update()
@@ -32,23 +29,26 @@ public abstract class AttackState : PlayerState
 
         timer += Time.deltaTime;
 
-        if (timer >= stats.startup && !hitboxOpen)
+        if (timer >= Startup && !hitboxOpen)
         {
             OpenHitbox();
             hitboxOpen = true;
         }
 
-        if (timer >= stats.startup + stats.active && !hitboxClose)
+        if (timer >= Startup + Active && !hitboxClose)
         {
             CloseHitbox();
             hitboxClose = true;
         }
 
-        if (timer >= stats.startup + stats.active + stats.recovery)
+        if (timer >= Startup + Active + Recovery)
         {
-            StateCharacter nextState = GetRecoveryState();
-            if (nextState == StateCharacter.Jump)
-                stateMachine.Jump.PrepareReentry();
+            if (TryContinueAttack())
+                return;
+
+            ICharacterState nextState = GetRecoveryState();
+            if (nextState == character.States.Jump)
+                character.States.Jump.PrepareReentry();
 
             stateMachine.ChangeState(nextState);
         }
@@ -75,15 +75,28 @@ public abstract class AttackState : PlayerState
 
     protected virtual bool StopsHorizontalMovement => true;
     protected virtual bool AllowsAirDrift => false;
+    protected virtual float Startup => stats.startup;
+    protected virtual float Active => stats.active;
+    protected virtual float Recovery => stats.recovery;
     protected float ElapsedTime => timer;
 
-    protected virtual StateCharacter GetRecoveryState()
+    protected virtual bool TryContinueAttack() => false;
+
+    protected void RestartAttack()
+    {
+        timer = 0f;
+        hitboxOpen = false;
+        hitboxClose = false;
+        ReadyHitbox();
+    }
+
+    protected virtual ICharacterState GetRecoveryState()
     {
         if (!character.IsGrounded)
-            return StateCharacter.Jump;
+            return character.States.Jump;
 
         return Mathf.Abs(character.MoveInput.x) > 0.01f
-            ? StateCharacter.Move
-            : StateCharacter.Idle;
+            ? character.States.Move
+            : character.States.Idle;
     }
 }

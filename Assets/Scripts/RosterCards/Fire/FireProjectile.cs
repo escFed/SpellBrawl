@@ -23,10 +23,11 @@ public class FireProjectile : MonoBehaviour
     public void Init(Vector2 direction, GameObject casterObject)
     {
         caster = casterObject;
-        attackerPlayerIndex = caster != null && caster.TryGetComponent(out PlayerController controller)
+        attackerPlayerIndex = caster != null && caster.TryGetComponent(out CharacterCoordinator controller)
             ? controller.PlayerIndex
             : -1;
         rb.linearVelocity = direction.normalized * speed;
+        AIDangerSource.Attach(gameObject, caster, 0.5f);
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
@@ -39,8 +40,10 @@ public class FireProjectile : MonoBehaviour
             float dir = Mathf.Sign(rb.linearVelocity.x);
             Vector2 directedKnockback = new Vector2(knockback.x * dir, knockback.y);
 
-            target.ReceiveHit(new CombatHit(damage, directedKnockback, hitStun,
-                HitReaction.Hit, collision.ClosestPoint(transform.position), attackerPlayerIndex, launch));
+            bool applied = target.ReceiveHit(new CombatHit(damage, directedKnockback, hitStun,
+                HitReaction.Hit, collision.ClosestPoint(transform.position), attackerPlayerIndex, launch,
+                attacker: caster != null ? caster.GetComponent<CharacterCoordinator>() : null));
+            if (applied) GetComponent<MatchCardUse>()?.MarkHit();
 
             Destroy(gameObject);
         }
@@ -50,4 +53,3 @@ public class FireProjectile : MonoBehaviour
         }
     }
 }
-

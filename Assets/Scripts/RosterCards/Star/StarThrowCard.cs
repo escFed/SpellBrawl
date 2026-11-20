@@ -11,14 +11,12 @@ public class StarThrowCard : MonoBehaviour, ICardable
     [Header("Settings")]
     [SerializeField] private GameObject starPrefab;
     [SerializeField] private float spawnHeight = 12f;
-    [SerializeField] private int energyCost = 20;
 
     [Header("Visual")]
     [SerializeField] private Sprite cardSprite;
     [SerializeField] private Image cardUI;
 
     public string DamageableOrNot => damageOrNot;
-    public int EnergyCost => energyCost;
     public string CardName => cardName;
     public string CardDescription => cardDescription;
     public CardType Type => CardType.Offensive;
@@ -36,14 +34,14 @@ public class StarThrowCard : MonoBehaviour, ICardable
         }
     }
 
-    public bool CanBeUsed(PlayerController user) => true;
+    public bool CanBeUsed(CharacterCoordinator user) => true;
 
-    public void ExecuteCard(PlayerController character)
+    public void ExecuteCard(CharacterCoordinator character)
     {
-        PlayerController target = null;
-        PlayerController[] allPlayers = FindObjectsByType<PlayerController>(FindObjectsSortMode.None);
+        CharacterCoordinator target = null;
+        CharacterCoordinator[] allPlayers = FindObjectsByType<CharacterCoordinator>(FindObjectsSortMode.None);
 
-        foreach (PlayerController p in allPlayers)
+        foreach (CharacterCoordinator p in allPlayers)
         {
             if (p.gameObject != character.gameObject)
             {
@@ -57,6 +55,7 @@ public class StarThrowCard : MonoBehaviour, ICardable
             Vector3 spawnPosition = new Vector3(character.transform.position.x, character.transform.position.y + spawnHeight, 0f);
 
             GameObject starObj = Instantiate(starPrefab, spawnPosition, Quaternion.identity);
+            GetComponent<MatchCardUse>()?.CopyTo(starObj);
 
             if (starObj.TryGetComponent(out StarProjectile starProjectile))
             {

@@ -4,12 +4,25 @@ public enum AIDecision
     Chase,
     Flee,
     Attack,
+    Dash,
+    DashAttack,
+    DashGrab,
+    HeavyAttack,
+    Grab,
+    Pummel,
+    Throw,
+    Shield,
+    Evade,
     UseOffensiveCard,
     UseDefensiveCard,
     UseUtilityCard,
+    UseBoostCard,
     Parry,
-    DrawCards,
     Jump,
+    ShortHop,
+    // Preserve serialized values after removing the former Crouch decision (20).
+    FastFall = 21,
     Reposition,
-    Recover
+    Recover,
+    QuickHeavyAttack
 }

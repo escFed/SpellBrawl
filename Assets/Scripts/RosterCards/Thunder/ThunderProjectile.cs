@@ -15,10 +15,11 @@ public class ThunderProjectile : MonoBehaviour
     public void Init(GameObject casterObject)
     {
         caster = casterObject;
-        attackerPlayerIndex = caster != null && caster.TryGetComponent(out PlayerController controller)
+        attackerPlayerIndex = caster != null && caster.TryGetComponent(out CharacterCoordinator controller)
             ? controller.PlayerIndex
             : -1;
         Destroy(gameObject, lifeTime);
+        AIDangerSource.Attach(gameObject, caster, 1f);
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
@@ -28,7 +29,9 @@ public class ThunderProjectile : MonoBehaviour
         ICombatHitReceiver target = collision.GetComponentInParent<ICombatHitReceiver>();
         if (target != null)
         {
-            target.ReceiveHit(new CombatHit(damage, knockback, hitStun, HitReaction.Hit, collision.ClosestPoint(transform.position), attackerPlayerIndex, launch));
+            bool applied = target.ReceiveHit(new CombatHit(damage, knockback, hitStun, HitReaction.Hit, collision.ClosestPoint(transform.position), attackerPlayerIndex, launch,
+                attacker: caster != null ? caster.GetComponent<CharacterCoordinator>() : null));
+            if (applied) GetComponent<MatchCardUse>()?.MarkHit();
         }
     }
 }

@@ -4,12 +4,11 @@ using UnityEngine.UI;
 public class MirrorWorldCard : MonoBehaviour, ICardable
 {
     [Header("Card Info")]
-    [SerializeField] private string cardName = "MirrorWorld Card";
-    [SerializeField, TextArea(3, 5)] private string cardDescription = "Inverse controls";
+    [SerializeField] private string cardName = "Mirror World Card";
+    [SerializeField, TextArea(3, 5)] private string cardDescription = "Reverse the rival's horizontal controls for 5 seconds.";
     [SerializeField] private string damageOrNot = "no";
 
     [Header("Settings Mirror World")]
-    [SerializeField] private int energyCost = 30;
 
     [Header("Visual")]
     [SerializeField] private GameObject mirrorWorldPrefab;
@@ -18,7 +17,6 @@ public class MirrorWorldCard : MonoBehaviour, ICardable
 
     
 
-    public int EnergyCost => energyCost;
 
     public CardType Type => CardType.Utility;
     public string CardName => cardName;
@@ -32,10 +30,10 @@ public class MirrorWorldCard : MonoBehaviour, ICardable
         if (uiImage != null && cardIcon != null) uiImage.sprite = cardIcon;
     }
 
-    public bool CanBeUsed(PlayerController user) => true;
+    public bool CanBeUsed(CharacterCoordinator user) => FindEnemy(user) != null;
 
 
-    public void ExecuteCard(PlayerController caster)
+    public void ExecuteCard(CharacterCoordinator caster)
     {
         if (caster == null || mirrorWorldPrefab == null)
         {
@@ -44,20 +42,26 @@ public class MirrorWorldCard : MonoBehaviour, ICardable
             return;
         }
 
-        PlayerController target = FindEnemy(caster);
+        CharacterCoordinator target = FindEnemy(caster);
         if (target == null)
         {
             Destroy(gameObject);
             return;
         }
 
-        GameObject instance = Instantiate(mirrorWorldPrefab, caster.transform.position, Quaternion.identity);
-
-        MirrorWorldLogic logic = instance.GetComponent<MirrorWorldLogic>();
+        MirrorWorldLogic logic = target.GetComponentInChildren<MirrorWorldLogic>();
+        GameObject instance = null;
+        if (logic == null)
+        {
+            instance = Instantiate(mirrorWorldPrefab, target.transform.position, Quaternion.identity, target.transform);
+            instance.transform.localPosition = Vector3.zero;
+            logic = instance.GetComponent<MirrorWorldLogic>();
+        }
         if (logic == null)
         {
             Debug.LogError("[MirrorWorldCard] The effect prefab has no MirrorWorldLogic component.", this);
-            Destroy(instance);
+            if (instance != null)
+                Destroy(instance);
             Destroy(gameObject);
             return;
         }
@@ -67,13 +71,16 @@ public class MirrorWorldCard : MonoBehaviour, ICardable
         Destroy(gameObject);
     }
 
-    private PlayerController FindEnemy(PlayerController caster)
+    private CharacterCoordinator FindEnemy(CharacterCoordinator caster)
     {
-        PlayerController[] allPlayers = FindObjectsByType<PlayerController>(FindObjectsSortMode.None);
+        if (caster == null)
+            return null;
 
-        foreach (PlayerController player in allPlayers)
+        CharacterCoordinator[] allPlayers = FindObjectsByType<CharacterCoordinator>(FindObjectsSortMode.None);
+
+        foreach (CharacterCoordinator player in allPlayers)
         {
-            if (player != caster && !player.IsDead)
+            if (player != caster && player.Health != null && player.Health.Phase == RespawnPhase.Active)
                 return player;
         }
         return null;

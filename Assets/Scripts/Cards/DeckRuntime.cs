@@ -12,24 +12,26 @@ public class DeckRuntime
     private HandSlot[] handSlots;
 
     private int activeHandSize;
-    private int fullDraws;
+    private readonly int initialHandSize;
 
     public int HandSlotCount => handSlots.Length;
     public int DrawStackCount => drawStack.Count;
-    public int FullDraws => fullDraws;
-    public bool CanFullRedraw => fullDraws > 0;
 
-    public DeckRuntime(DeckRules rules, IReadOnlyList<GameObject> deckTemplate)
+    public DeckRuntime(DeckRules rules, IReadOnlyList<GameObject> deckTemplate,
+        int initialHandSize = -1, int maxHandSize = -1)
     {
         this.rules = rules ?? throw new ArgumentNullException(nameof(rules));
         if (deckTemplate == null)
             throw new ArgumentNullException(nameof(deckTemplate));
 
+        int handCapacity = maxHandSize < 0 ? rules.MaxHandSize : Mathf.Clamp(maxHandSize, 1, MatchRules.MaxHandSlots);
+        this.initialHandSize = Mathf.Clamp(initialHandSize < 0 ? rules.InitialHandSize : initialHandSize, 1, handCapacity);
+
         this.deckTemplate = new List<GameObject>(deckTemplate);
         drawStack = new List<GameObject>(deckTemplate.Count);
         discardStack = new List<GameObject>(deckTemplate.Count);
-        redrawBuffer = new List<GameObject>(rules.MaxHandSize);
-        handSlots = new HandSlot[rules.MaxHandSize];
+        redrawBuffer = new List<GameObject>(handCapacity);
+        handSlots = new HandSlot[handCapacity];
 
         for (int i = 0; i < handSlots.Length; i++)
             handSlots[i] = new HandSlot();
@@ -68,8 +70,7 @@ public class DeckRuntime
         discardStack.Clear();
         Shuffle(drawStack);
 
-        activeHandSize = rules.InitialHandSize;
-        fullDraws = rules.FullDraws;
+        activeHandSize = initialHandSize;
 
         for (int i = 0; i < handSlots.Length; i++)
         {
@@ -97,15 +98,6 @@ public class DeckRuntime
         return usedPrefab;
     }
 
-    public bool TryFullRedraw(float readyAt)
-    {
-        if (!CanFullRedraw || !TryReplaceActiveHand(readyAt))
-            return false;
-
-        fullDraws--;
-        return true;
-    }
-
     public bool TryForceRedraw(float readyAt)
     {
         return TryReplaceActiveHand(readyAt);
@@ -118,7 +110,7 @@ public class DeckRuntime
 
         HandSlot slot = handSlots[activeHandSize];
         slot.Unlock();
-        slot.Assign(cardPrefab, cardPrefab.GetComponent<ICardable>(), readyAt);
+        slot.Assign(cardPrefab, cardPrefab.GetComponent<ICardable>(), readyAt, rules.DrawnCardCooldown);
         activeHandSize++;
         return true;
     }
@@ -134,7 +126,8 @@ public class DeckRuntime
         if (!TryDrawPrefab(out GameObject cardPrefab))
             return false;
 
-        handSlots[handIndex].Assign(cardPrefab, cardPrefab.GetComponent<ICardable>(), readyAt);
+        handSlots[handIndex].Assign(cardPrefab, cardPrefab.GetComponent<ICardable>(), readyAt,
+            readyAt > 0f ? rules.DrawnCardCooldown : 0f);
         return true;
     }
 
@@ -156,7 +149,8 @@ public class DeckRuntime
             discardStack.Add(slot.CardPrefab);
 
             GameObject replacementPrefab = redrawBuffer[i];
-            slot.Assign(replacementPrefab, replacementPrefab.GetComponent<ICardable>(), readyAt);
+            slot.Assign(replacementPrefab, replacementPrefab.GetComponent<ICardable>(), readyAt,
+                rules.DrawnCardCooldown);
         }
 
         return true;
