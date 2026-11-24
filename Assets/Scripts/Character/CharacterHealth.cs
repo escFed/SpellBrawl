@@ -524,7 +524,7 @@ public class CharacterHealth : MonoBehaviour, ICombatHitReceiver
 
         GetComponent<AntiGravityEffect>()?.CancelEffect();
         GetComponent<HasteEffect>()?.CancelEffect();
-        GetComponentInChildren<MirrorWorldLogic>()?.CancelEffect();
+      
 
         if (controller == null)
             return;

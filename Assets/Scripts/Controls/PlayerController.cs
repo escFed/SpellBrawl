@@ -11,6 +11,8 @@ public class PlayerController
     public IInputProvider ActiveInput { get; private set; }
     public bool InputEnabled { get; private set; }
 
+
+    public CharacterAI Ai => ai;
     public PlayerController(CharacterBrain characterBrain, CharacterAI characterAI, bool inputEnabled)
     {
         brain = characterBrain;

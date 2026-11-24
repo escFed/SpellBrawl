@@ -67,7 +67,7 @@ public class MirrorWorldCard : MonoBehaviour, ICardable
         }
 
         logic.Initialize(caster, target);
-        logic.Activate();
+        logic.StartCoroutine(logic.MirrorCorroutine(logic.effectDuration, target));
         Destroy(gameObject);
     }
 
