@@ -1,7 +1,7 @@
 using UnityEngine;
 using UI = UnityEngine.UI;
 
-public class DragonCard : MonoBehaviour, ICardable, IMobileCard
+public class DragonCard : MonoBehaviour, ICardable
 {
     [SerializeField] private string cardName = "Dragon Breath";
     [SerializeField, TextArea] private string cardDescription = "Breathe fire forward. Staying in the flames leads to a final launch.";
@@ -20,6 +20,7 @@ public class DragonCard : MonoBehaviour, ICardable, IMobileCard
     public Sprite CardVisual => cardVisual;
     public string DamageableOrNot => damageableOrNot;
 
+    public bool IsDirectionalCard => true;
     public void SetUI(UI.Image uiImage)
     {
         cardUI = uiImage;
@@ -40,15 +41,21 @@ public class DragonCard : MonoBehaviour, ICardable, IMobileCard
         CharacterHitBox hitBox = character.GetComponent<CharacterHitBox>();
         if (hitBox != null && Mathf.Abs(character.MoveInput.x) > 0.1f)
             hitBox.FaceDirection(character.MoveInput.x);
+        
 
         float direction = character.Combat.FacingSign;
+
+       
         GameObject breath = Instantiate(dragonPrefab, character.transform.position, Quaternion.identity);
+       
         GetComponent<MatchCardUse>()?.CopyTo(breath);
+       
 
         if (breath.TryGetComponent(out DragonBreathLogic logic))
         {
             logic.Initialize(character, direction);
             character.States.Card.SetCard(this, logic.TotalDuration + 0.1f);
+            DirectionalCardPlayed.ReportLaunch(character, direction, this);
         }
         else
         {
@@ -57,5 +64,9 @@ public class DragonCard : MonoBehaviour, ICardable, IMobileCard
         }
 
         Destroy(gameObject);
+        
+      
+            
+        
     }
 }

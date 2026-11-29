@@ -53,8 +53,7 @@ public class AttackHitbox : MonoBehaviour
         hasHit = false;
         swingSequence++;
         hitCollider.enabled = true;
-        if (owner != null)
-            MatchHitStats.AttemptRegister(owner.Mode == PlayerMode.AI ? "ai" : "player");
+        
     }
 
     public void EndSwing()
@@ -75,7 +74,7 @@ public class AttackHitbox : MonoBehaviour
 
         swingResolved = true;
         string attackerType = owner.Mode == PlayerMode.AI ? "ai" : "player";
-        _ = FailedHitsEvents.Report(1, attackerType, MatchHitStats.MatchId);
+    
     }
 
     private void OnTriggerEnter2D(Collider2D other)
@@ -135,7 +134,7 @@ public class AttackHitbox : MonoBehaviour
             if (contact.Attacker != null)
             {
                 string attackerType = contact.Attacker.Mode == PlayerMode.AI ? "ai" : "player";
-                MatchHitStats.HitRegister(attackerType);
+               
             }
 
             contact.Attacker?.Combat.RegisterForwardTiltHit(contact.Source, contact.Stats);
@@ -152,25 +151,7 @@ public class AttackHitbox : MonoBehaviour
             }
 
             CombatFeedback.PlayHitSound(contact.Stats.hitSound);
-            if (contact.Attacker != null)
-                _ = SuccessfulHitsEvent.Report(
-                    1,
-                    contact.Attacker.Mode == PlayerMode.AI ? "ai" : "player",
-                    MatchHitStats.MatchId);
 
-            if (contact.Attacker != null)
-                _ = HitAdditionToKnockBack.Report(contact.Hit.BaseKnockback.magnitude,
-                    contact.Hit.Damage,
-                    contact.Attacker.Mode == PlayerMode.AI ? "ai" : "player",
-                    MatchHitStats.MatchId);
-        }
-        else
-        {
-            swingResolved = true;
-            if (contact.Attacker != null)
-                _ = FailedHitsEvents.Report(1,
-                    contact.Attacker.Mode == PlayerMode.AI ? "ai" : "player",
-                    MatchHitStats.MatchId);
         }
     }
 

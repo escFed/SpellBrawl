@@ -209,7 +209,7 @@ public class CharacterHealth : MonoBehaviour, ICombatHitReceiver
                 attackerType = selection.GetControlMode((PlayerSlot)creditedAttacker) == PlayerMode.AI
                     ? "ai"
                     : "player";
-            _ = KnockBackFinalAmountEvent.Report(exitVelocity.magnitude, attackerType, currentDamage);
+            
             CombatFeedback.PlayStockLoss(transform.position, exitVelocity, controller.PlayerIndex, fallLives == 0);
             UIEvents.OnStockLost?.Invoke(controller.PlayerIndex, fallLives);
         }

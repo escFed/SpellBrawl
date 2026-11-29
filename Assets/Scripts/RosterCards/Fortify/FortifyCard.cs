@@ -19,6 +19,7 @@ public class FortifyCard : MonoBehaviour, ICardable
     // Implementación que exige la interfaz: Sprite
     public Sprite CardVisual => cardIcon;
 
+    public bool IsDirectionalCard => false; // Fortify no es direccional
     public string CardName => cardName;
     public string CardDescription => cardDescription;
     public CardType Type => CardType.Boost;

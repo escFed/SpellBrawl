@@ -20,6 +20,7 @@ public class HealCard : MonoBehaviour, ICardable
     public Sprite CardVisual => cardIcon;
     public Image CardVisualImage => cardVisual;
 
+    public bool IsDirectionalCard => false;
     public void SetUI(Image img)
     {
         if (img != null && cardIcon != null)

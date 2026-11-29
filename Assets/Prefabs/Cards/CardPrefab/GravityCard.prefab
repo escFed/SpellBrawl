@@ -44,7 +44,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e23f051fd0695f438e82d0da99b912f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InverseGravityCard
-  cardName: Gravity
+  cardName: GRAVITY
   cardDescription: LIFT A NEARBY RIVAL AND REDUCE THEIR GRAVITY BRIEFLY
   damageOrNot: NON DAMAGEABLE
   cardIcon: {fileID: -4432417307726716028, guid: d0458b9c3150a8c498120e3f90e6e23f, type: 3}

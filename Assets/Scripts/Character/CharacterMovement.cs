@@ -231,6 +231,9 @@ public class CharacterMovement : MonoBehaviour
         SetOrdinaryVelocity(new Vector2(controller.MoveInput.x * currentSpeed, OrdinaryVelocity.y));
 
         controller.Combat.CheckAndFlip(controller.MoveInput.x);
+
+
+        
     }
 
     public void SetHasteMoveSpeedMultiplier(float multiplier)

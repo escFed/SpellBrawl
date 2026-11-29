@@ -7,7 +7,7 @@ public static class CardPickRateEvent
 {
     public const string CardPickRateEventName = "card_pick_rate";
     public const string CardWinRateEventName = "a_card_win_rate";
-    public const string CardCooccurrenceEventName = "a_card_frequence_with_others";
+    
 
     public static async Task ReportMatch(
         IReadOnlyList<GameObject> deck,
@@ -59,9 +59,8 @@ public static class CardPickRateEvent
                 continue;
             }
 
-            string cardId = string.IsNullOrWhiteSpace(card.CardName)
-                ? cardPrefab.name
-                : card.CardName.Trim();
+            string cardId = CardUsageTracker.NormalizeId(
+    string.IsNullOrWhiteSpace(card.CardName) ? cardPrefab.name : card.CardName);
             if (!cardIds.Add(cardId))
             {
                 Debug.LogError($"[CardPickRateEvent] Deck contains duplicate card id '{cardId}'.");
@@ -83,15 +82,11 @@ public static class CardPickRateEvent
                 ("card_id", card.Id),
                 ("card_type", card.Type),
                 ("deck_size", cards.Count.ToString(CultureInfo.InvariantCulture)));
-            await ACardWinRate.Report(metrics, matchId, card.Id, result, characterId, deckOwner, card.Type, cards.Count);
+            bool wasUsed = CardUsageTracker.WasUsed(deckSlot, card.Id);
+            await ACardWinRate.Report(metrics, matchId, card.Id, result, characterId, deckOwner, card.Type, cards.Count, wasUsed);
         }
 
-        for (int i = 0; i < cards.Count; i++)
-        {
-            for (int j = i + 1; j < cards.Count; j++)
-                await ACardFrequenceWithOthers.Report(
-                    metrics, matchId, cards[i].Id, cards[j].Id, result, characterId, deckOwner);
-        }
+  
     }
 
     private readonly struct CardMetricEntry

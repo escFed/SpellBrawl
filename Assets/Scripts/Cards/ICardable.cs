@@ -12,6 +12,8 @@ public interface ICardable
     bool CanBeUsed(CharacterCoordinator user);
     void ExecuteCard(CharacterCoordinator character);
     void SetUI(Image uiImage);
+
+    bool IsDirectionalCard { get; }
 }
 
 // Cards with this marker allow regular movement during their cast state.

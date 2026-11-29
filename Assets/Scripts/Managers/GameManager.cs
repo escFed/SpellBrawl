@@ -33,8 +33,7 @@ public class GameManager : MonoBehaviour
         else Destroy(gameObject);
 
         Statistics = new MatchStatistics();
-        if (Instance == this)
-            MatchHitStats.BeginMatch();
+      
 
         if (SelectionManager.Instance != null && !SelectionManager.Instance.isTrainingMode)
             roundsToWin = SelectionManager.Instance.Rules.RoundsToWin;
@@ -122,6 +121,11 @@ public class GameManager : MonoBehaviour
         UpdateWinsUI();
         Statistics.RecordRoundScore(p1RoundsWon, p2RoundsWon);
         Statistics.EndLife(1 - deadPlayerIndex, Time.time);
+
+        if (p1RoundsWon == 1 && p2RoundsWon == 1)
+        {
+            _ = ThirdRoundEvent.ReportThirdRoundReached();
+        }
         if (p1RoundsWon >= roundsToWin)
         {
             UIManager.Instance?.HideRoundWins();
@@ -132,6 +136,7 @@ public class GameManager : MonoBehaviour
             UIManager.Instance?.HideRoundWins();
             ShowVictoryScreen(PlayerSlot.PlayerTwo);
         }
+
         else
         {
             UIManager.Instance?.ShowRoundWinsForRoundResult();
@@ -187,20 +192,13 @@ public class GameManager : MonoBehaviour
 
         }
 
-        MatchHitStats.StopRecording();
+        
         await IAWinrateEvent.Report(winner);
 
         SelectionManager sel = SelectionManager.Instance;
         if (sel != null && !sel.isTrainingMode && sel.matchMode == MatchMode.PlayerVsAI)
         {
-            await MatchSummaryEvent.Report(
-                MatchHitStats.HitsRegisteredToPlayer,
-                MatchHitStats.HitsRegisteredtoAI,
-                MatchHitStats.AttemptsToPlayer,
-                MatchHitStats.AttemptsToAI,
-                MatchHitStats.GetMatchDuration());
-            await TimeBetweenCombatStatesEvent.Report(
-                MatchHitStats.CombatTimePercentage, MatchHitStats.NeutralTimePercentage);
+          
 
             RespawnManager respawn = RespawnManager.Instance;
             GameObject[] participantObjects =
@@ -219,12 +217,7 @@ public class GameManager : MonoBehaviour
                 if (participant == null || participantDeck == null)
                     continue;
 
-                await CardPickRateEvent.ReportMatch(
-                    participantDeck.MatchDeck,
-                    participant.Slot,
-                    winner == participant.Slot,
-                    MatchHitStats.MatchId,
-                    participant.Stats != null ? participant.Stats.MetricId : null);
+              
             }
 
             GameObject winnerObject = respawn != null
@@ -239,17 +232,14 @@ public class GameManager : MonoBehaviour
         }
 
         RespawnManager matchRespawn = RespawnManager.Instance;
-        float durationSeconds = MatchHitStats.GetMatchDuration();
+     
         CharacterCoordinator playerOneCharacter = matchRespawn != null && matchRespawn.p1Instance != null
             ? matchRespawn.p1Instance.GetComponent<CharacterCoordinator>()
             : null;
         CharacterCoordinator playerTwoCharacter = matchRespawn != null && matchRespawn.p2Instance != null
             ? matchRespawn.p2Instance.GetComponent<CharacterCoordinator>()
             : null;
-        await MatchSummaryEvent.ReportCharacterDuration(
-            playerOneCharacter, winner == PlayerSlot.PlayerOne, durationSeconds, MatchHitStats.MatchId);
-        await MatchSummaryEvent.ReportCharacterDuration(
-            playerTwoCharacter, winner == PlayerSlot.PlayerTwo, durationSeconds, MatchHitStats.MatchId);
+        
 
         await FirstCardUsedTime.WaitForPendingReportAsync();
 

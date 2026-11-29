@@ -22,6 +22,8 @@ public class HasteCard : MonoBehaviour, ICardable
     public string CardDescription => cardDescription;
     public CardType Type => CardType.Boost;
 
+    public bool IsDirectionalCard => false; // Haste no es direccional
+
     // Implementación requerida por ICardable
     public Sprite CardVisual => cardIcon;
 

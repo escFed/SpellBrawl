@@ -14,6 +14,7 @@ public class InverseGravityCard : MonoBehaviour, ICardable
     public string CardDescription => cardDescription;
     public string DamageableOrNot => damageOrNot;
 
+    public bool IsDirectionalCard => false;
     // Campo añadido para referencia del Image de UI
     [SerializeField] private Image cardVisual;
     // Implementación requerida por ICardable: devuelve el Sprite (el icono)

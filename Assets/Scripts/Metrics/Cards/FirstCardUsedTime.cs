@@ -13,6 +13,7 @@ public class FirstCardUsedTime : MonoBehaviour
 
     public static void BeginMatchTimer()
     {
+        MatchSession.StartNewMatch();
         matchStartTime = Time.time;
         matchTimerStarted = true;
         firstUseReported = false;
@@ -33,9 +34,8 @@ public class FirstCardUsedTime : MonoBehaviour
         MetricsConsentManager metrics = MetricsConsentManager.Instance;
         if (metrics == null || !metrics.GetConsent())
             return;
-
         float elapsedSeconds = Mathf.Max(0f, Time.time - matchStartTime);
-        pendingReport = ReportAsync(metrics, elapsedSeconds, MatchHitStats.MatchId);
+        pendingReport = ReportAsync(metrics, elapsedSeconds, MatchSession.MatchId);
     }
 
     public static Task WaitForPendingReportAsync()

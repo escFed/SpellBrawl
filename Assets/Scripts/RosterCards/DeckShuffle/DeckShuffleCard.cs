@@ -20,6 +20,7 @@ public class DeckShuffleCard : MonoBehaviour, ICardable
     // Implementación de la propiedad de la interfaz
     public Sprite CardVisual => cardIcon;
 
+    public bool IsDirectionalCard => false;
     public void SetUI(Image img)
     {
         if (img != null && cardIcon != null) img.sprite = cardIcon;

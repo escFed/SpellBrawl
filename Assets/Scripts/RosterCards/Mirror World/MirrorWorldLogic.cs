@@ -41,6 +41,7 @@ public class MirrorWorldLogic : MonoBehaviour
 
     public IEnumerator MirrorCorroutine(float duration, CharacterCoordinator affected)
     {
+        effectDuration = duration;
         duration = Mathf.Max(0f, duration);
 
         float elapsed = 0f;
@@ -62,7 +63,7 @@ public class MirrorWorldLogic : MonoBehaviour
 
 
         mirrorImage.enabled = false;
-
+        affected.GetComponent<CharacterMovement>().moveSpeedMultiplier = 1f;
 
     }
 

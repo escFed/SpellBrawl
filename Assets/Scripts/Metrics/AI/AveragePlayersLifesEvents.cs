@@ -9,8 +9,8 @@ using static MatchStatistics;
 public static class AveragePlayersLifesEvents
 {
 
-    public const string PlayerWinLivesEvent = "vidas_restantes_victoria_jugador";
-    public const string AIWinLivesEvent = "vidas_restantes_victoria_ia";
+    public const string PlayerWinLivesEvent = "player_win_lives_remaining";
+    public const string AIWinLivesEvent = "ai_win_lives_remaining";
 
     public static async Task Report(float livesLeft, bool aiWon)
     {
@@ -26,7 +26,7 @@ public static class AveragePlayersLifesEvents
 
         await metrics.TrackEventAsync(
             eventName,
-            ("vidas_restantes", lives.ToString(CultureInfo.InvariantCulture)));
+            ("remaining_lifes", lives.ToString(CultureInfo.InvariantCulture)));
     }
 
 }

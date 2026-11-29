@@ -4,7 +4,7 @@ using UnityEngine.UI;
 public class FireBallCard : MonoBehaviour, ICardable
 {
     [Header("Card Info")]
-    [SerializeField] private string cardName = "FireBall Card";
+    [SerializeField] private string cardName = "FireBall";
     [SerializeField, TextArea(3, 5)] private string cardDescription = "Throws a fireball";
     [SerializeField] private string damageOrNot = "10";
 
@@ -21,6 +21,7 @@ public class FireBallCard : MonoBehaviour, ICardable
     public string CardDescription => cardDescription;
     public Sprite CardVisual => cardSprite;
 
+    public bool IsDirectionalCard => true;
     public void SetUI(Image uiImage)
     {
         cardUI = uiImage;
@@ -46,8 +47,15 @@ public class FireBallCard : MonoBehaviour, ICardable
         if (fireball.TryGetComponent(out FireProjectile script))
         {
             script.Init(direction, character.gameObject);
+            DirectionalCardPlayed.ReportLaunch(character, direction.x, this);
         }
 
         Destroy(gameObject);
+
+
+
+       
+           
+        
     }
 }

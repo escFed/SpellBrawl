@@ -24,6 +24,7 @@ public class ShadowSpikeCard : MonoBehaviour, ICardable
     public string CardName => cardName;
     public string CardDescription => cardDescription;
 
+    public bool IsDirectionalCard => false;
     public string DamageableOrNot => damageOrNot;
     public CardType Type => CardType.Offensive;
 

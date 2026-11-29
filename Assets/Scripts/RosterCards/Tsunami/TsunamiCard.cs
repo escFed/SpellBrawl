@@ -23,7 +23,7 @@ public class TsunamiCard : MonoBehaviour, ICardable
     public Sprite CardVisual => cardVisual;
     public string DamageableOrNot => damageableOrNot;
 
-
+    public bool IsDirectionalCard => true;
 
     public void SetUI(Image uiImage)
     {
@@ -52,7 +52,12 @@ public class TsunamiCard : MonoBehaviour, ICardable
         Vector3 spawnPosition = character.transform.position + Vector3.right * (direction * spawnDistance);
         GameObject waveInstance = Instantiate(tsunamiPrefab, spawnPosition, Quaternion.identity);
         if (waveInstance.TryGetComponent(out TsunamiWave wave))
+        {
+
             wave.Init(character, direction);
+            DirectionalCardPlayed.ReportLaunch(character, direction, this);
+
+        }
         else
         {
             Debug.LogError("El prefab Tsunami no tiene TsunamiWave adjunto.", tsunamiPrefab);
@@ -60,6 +65,11 @@ public class TsunamiCard : MonoBehaviour, ICardable
         }
 
         Destroy(gameObject);
+
+       
+           
+        
+
     }
 
 

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.TextCore.Text;
 
 public class DragonBreathLogic : MonoBehaviour
 {
@@ -50,6 +51,7 @@ public class DragonBreathLogic : MonoBehaviour
         initialized = true;
         casterHitBox = owner != null ? owner.GetComponent<CharacterHitBox>() : null;
         casterHitBox?.LockFacing();
+       
 
         CharacterCoordinator[] players = FindObjectsByType<CharacterCoordinator>(FindObjectsSortMode.None);
         foreach (CharacterCoordinator player in players)
@@ -82,6 +84,8 @@ public class DragonBreathLogic : MonoBehaviour
 
         UpdatePosition();
         AIDangerSource.Attach(gameObject, owner != null ? owner.gameObject : null, range * 0.6f);
+
+       
     }
 
     private void Update()

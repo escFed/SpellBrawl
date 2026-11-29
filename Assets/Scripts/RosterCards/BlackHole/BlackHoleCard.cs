@@ -19,6 +19,8 @@ public class BlackHoleCard : MonoBehaviour, ICardable
     public string DamageableOrNot => damageOrNot;
     public Sprite CardVisual => cardIcon;
 
+    public bool IsDirectionalCard => false;
+
     public void SetUI(Image uiImage)
     {
         if (uiImage != null)

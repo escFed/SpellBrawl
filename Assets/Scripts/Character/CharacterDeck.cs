@@ -88,6 +88,7 @@ public class CharacterDeck : MonoBehaviour
         int useId = GameManager.Instance != null
             ? GameManager.Instance.Statistics.RecordCardUsed(controller.PlayerIndex, cardData)
             : -1;
+        CardUsageTracker.MarkUsed(controller.Slot, cardData);
         ExecuteCard(cardPrefab, useId);
         FirstCardUsedTime.RecordFirstUse(controller);
         UIEvents.OnCardUsed?.Invoke(controller.PlayerIndex, handIndex);

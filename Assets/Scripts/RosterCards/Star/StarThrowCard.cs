@@ -22,6 +22,7 @@ public class StarThrowCard : MonoBehaviour, ICardable
     public CardType Type => CardType.Offensive;
     public Sprite CardVisual => cardSprite;
 
+    public bool IsDirectionalCard => false;
     public void SetUI(Image uiImage)
     {
         cardUI = uiImage;

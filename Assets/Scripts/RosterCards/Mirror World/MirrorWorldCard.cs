@@ -24,6 +24,7 @@ public class MirrorWorldCard : MonoBehaviour, ICardable
     public string DamageableOrNot => damageOrNot;
     public Sprite CardVisual => cardIcon; // <<-- cambiado para coincidir con ICardable
 
+    public bool IsDirectionalCard => false; // <<-- añadido para coincidir con ICardable
     public void SetUI(Image uiImage)
     {
         cardVisual = uiImage;

@@ -4,14 +4,15 @@ using UnityEngine;
 public class ACardWinRate : MonoBehaviour
 {
     public static Task Report(
-        MetricsConsentManager metrics,
-        string matchId,
-        string cardId,
-        string result,
-        string characterId,
-        string deckOwner,
-        string cardType,
-        int deckSize)
+     MetricsConsentManager metrics,
+     string matchId,
+     string cardId,
+     string result,
+     string characterId,
+     string deckOwner,
+     string cardType,
+     int deckSize,
+     bool wasUsed)
     {
         return metrics.TrackEventAsync(
             CardPickRateEvent.CardWinRateEventName,
@@ -21,6 +22,7 @@ public class ACardWinRate : MonoBehaviour
             ("card_id", cardId),
             ("card_type", cardType ?? string.Empty),
             ("deck_size", deckSize.ToString(System.Globalization.CultureInfo.InvariantCulture)),
-            ("result", result));
+            ("result", result),
+            ("was_used", wasUsed.ToString()));
     }
 }

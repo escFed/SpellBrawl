@@ -10,8 +10,8 @@ using UnityEngine;
 public static class IAWinrateEvent
 {
    
-    public const string PlayedEvent = "ia_partida_jugada";
-    public const string FinishedEvent = "ia_victoria";
+    public const string PlayedEvent = "ai_match_played";
+    public const string FinishedEvent = "ai_match_won";
 
     public static async Task Report(PlayerSlot winner)
     {
@@ -31,5 +31,12 @@ public static class IAWinrateEvent
         await metrics.TrackEventAsync(PlayedEvent);
         if (aiWon)
             await metrics.TrackEventAsync(FinishedEvent);
+
+        foreach (CharacterDeck deck in UnityEngine.Object.FindObjectsByType<CharacterDeck>(FindObjectsSortMode.None))
+        {
+            CharacterCoordinator c = deck.GetComponent<CharacterCoordinator>();
+            if (c == null || deck.MatchDeck == null) continue;
+            await CardPickRateEvent.ReportMatch(deck.MatchDeck, c.Slot, c.Slot == winner, MatchSession.MatchId);
+        }
     }
 }

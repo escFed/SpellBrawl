@@ -19,6 +19,8 @@ public class ThunderStrikeCard : MonoBehaviour, ICardable
     // Cambiado a Sprite para coincidir con ICardable.CardVisual
     public Sprite CardVisual => cardSprite;
 
+    public bool IsDirectionalCard => false;
+
     [Header("Visual")]
     [SerializeField] public Sprite cardSprite;
     [SerializeField] private Image cardUI;
