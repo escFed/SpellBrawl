@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class FirstCardUsedTime : MonoBehaviour
 {
-    public const string EventName = "first_card_used_time";
+    public const string EventName = "first_card_used";
 
     private static float matchStartTime;
     private static bool matchTimerStarted;

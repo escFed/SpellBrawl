@@ -5,8 +5,8 @@ using UnityEngine;
 
 public static class CardPickRateEvent
 {
-    public const string CardPickRateEventName = "card_pick_rate";
-    public const string CardWinRateEventName = "a_card_win_rate";
+    public const string CardPickRateEventName = "deck_card_included";
+    public const string CardWinRateEventName = "card_match_finished";
     
 
     public static async Task ReportMatch(
